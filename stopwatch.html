@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Stopwatch</title>
+        
+        <style>
+            .div{
+                display: flex;
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                border: 2px solid white;
+                padding: 10px 10px;
+                font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                box-shadow: 0 0 10px rgba(0,0,0,0.3);
+                z-index: 9999;
+                background-color: black;
+                color: white;
+                border-radius: 5px;
+                align-items: center;
+                column-gap: 15px;
+            }
+            .pause-btn,
+             .reset-btn {
+                cursor: pointer;
+                padding-top: 5px;
+                padding-bottom: 5px;
+                width: 80px;
+                text-align: center;
+                border-radius: 3px;
+                border: none;
+            }
+            .pause-btn:hover,
+             .reset-btn:hover {
+                background-color: #d3d3d3;
+            }
+            
+        </style>
+    </head>
+    <body>
+
+        <div class="div">
+            <span class="time">00:00:00</span>
+            <button class="pause-btn">Pause</button>
+            <button class="reset-btn">Reset</button>
+        </div>
+
+        <script>
+
+            let previousTime = localStorage.getItem('local');
+            let obj;
+            if(previousTime){
+                obj = JSON.parse(previousTime);
+            }
+            else{
+                obj = {
+                    second: 0,
+                    minute: 0,
+                    hour: 0
+                }
+            }
+
+            function updateTime() {
+                obj.second++;
+
+                if (obj.second === 60) {
+                obj.second = 0;
+                obj.minute++;
+                }
+
+                if (obj.minute === 60) {
+                obj.minute = 0;
+                obj.hour++;
+                }
+
+                localStorage.setItem('local', JSON.stringify(obj));
+                const timeString = `${String(obj.hour).padStart(2, '0')}:${String(obj.minute).padStart(2, '0')}:${String(obj.second).padStart(2, '0')}`;
+
+                const timeElement = document.querySelector('.time');
+                timeElement.innerHTML = timeString;
+            }
+
+            let intervalId;
+            intervalId = setInterval(updateTime, 1000);
+
+            document.querySelector('.pause-btn')
+             .addEventListener('click', () => {pauseButton();});
+
+            document.querySelector('.reset-btn')
+             .addEventListener('click', () => {resetButton();}); 
+
+            let isPause = false; 
+
+            function pauseButton(){
+                if(!isPause){
+                    clearInterval(intervalId);
+                    isPause = true;
+                    document.querySelector('.pause-btn').innerHTML = 'Resume';
+                }
+                else{
+                    intervalId = setInterval(updateTime, 1000);
+                    isPause = false;
+                    document.querySelector('.pause-btn').innerHTML = 'Pause';
+                }  
+            }
+
+            function resetButton(){
+                clearInterval(intervalId);
+                obj = {
+                    second: 0,
+                    minute: 0,
+                    hour: 0
+                }
+                localStorage.setItem('local',JSON.stringify(obj));
+
+                const timeString = `00:00:00`;
+                document.querySelector('.time').innerHTML = timeString;
+
+                isPause = false;
+                document.querySelector('.pause-btn').innerHTML = 'Pause';
+
+                intervalId = setInterval(updateTime, 1000);
+            }
+        </script>
+    </body>
+</html>
